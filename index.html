@@ -3,21 +3,82 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Instant PDF (Local) — Installer</title>
+  <title>Instant PDF — Installer</title>
   <style>
-    body { font-family: system-ui, sans-serif; display: grid; place-items: center; height: 100vh; margin: 0; background: #0f172a; color: #f8fafc; }
-    .card { text-align: center; background: #1e293b; padding: 2.5rem 3rem; border-radius: 12px; max-width: 440px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4); }
-    .btn { display: inline-block; margin-top: 1.25rem; padding: 12px 24px; background: #10b981; color: #fff; text-decoration: none; font-weight: 600; border-radius: 8px; cursor: grab; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; background: #0f172a; color: #f8fafc; line-height: 1.5; }
+    .card { text-align: center; background: #1e293b; padding: 2.25rem 2.5rem; border-radius: 12px; width: 100%; max-width: 460px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4); }
+    h1 { margin: 0 0 0.75rem; font-size: 1.5rem; }
+    p { margin: 0; color: #cbd5e1; font-size: 0.95rem; }
+    .actions { display: flex; flex-direction: column; align-items: center; gap: 0.85rem; margin-top: 1.5rem; }
+    .btn { display: inline-block; padding: 12px 28px; background: #10b981; color: #fff; text-decoration: none; font-weight: 600; font-size: 1rem; border-radius: 8px; cursor: grab; transition: background 0.15s ease; }
+    .btn:hover { background: #059669; }
     .btn:active { cursor: grabbing; }
-    .hint { margin-top: 1.25rem; font-size: 0.85rem; color: #94a3b8; }
+    .copy-btn { background: transparent; color: #cbd5e1; border: 1px solid #475569; padding: 8px 16px; border-radius: 6px; font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease; }
+    .copy-btn:hover { border-color: #94a3b8; color: #f8fafc; }
+    .copy-btn.copied { border-color: #10b981; color: #34d399; }
+    .hint { margin-top: 1.5rem; font-size: 0.82rem; color: #94a3b8; }
+    .hint a { color: #93c5fd; text-decoration: none; }
+    .hint a:hover { text-decoration: underline; }
+    kbd { background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 1px 5px; font-family: ui-monospace, monospace; font-size: 0.82em; color: #e2e8f0; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>Instant PDF (Local — A4)</h2>
-    <p>Press <strong>Ctrl + Shift + B</strong> (or <strong>Cmd + Shift + B</strong> on Mac) to show your Bookmarks Bar, then drag this button onto it:</p>
-    <a class="btn" href="javascript:(function(){if(window.__pdf_running)return;window.__pdf_running=true;var b=document.createElement('div');b.style.cssText='position:fixed;bottom:20px;right:20px;z-index:999999;background:#1e293b;color:#fff;padding:14px 20px;border-radius:8px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.3);font-family:sans-serif;font-size:14px;border-left:5px solid #3b82f6;';b.innerHTML='<strong>Generating PDF...</strong><br><span style=&quot;font-size:12px;color:#cbd5e1;&quot;>Rendering page locally in browser.</span>';document.body.appendChild(b);var load=function(u){return new Promise(function(res,rej){var s=document.createElement('script');s.src=u;s.onload=res;s.onerror=function(){rej(new Error('Failed to load '+u));};document.head.appendChild(s);});};Promise.all([window.modernScreenshot?Promise.resolve():load('https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.0/dist/index.js'),window.jspdf?Promise.resolve():load('https://cdn.jsdelivr.net/npm/jspdf/dist/jspdf.umd.min.js')]).then(function(){return window.modernScreenshot.domToCanvas(document.body,{scale:2,backgroundColor:'#ffffff',filter:function(n){return n!==b;}});}).then(function(canvas){var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});var m=10,pw=190,ph=277,pagePx=Math.floor((ph/pw)*canvas.width);for(var y=0;y<canvas.height;y+=pagePx){var sh=Math.min(pagePx,canvas.height-y);var tc=document.createElement('canvas');tc.width=canvas.width;tc.height=sh;tc.getContext('2d').drawImage(canvas,0,y,canvas.width,sh,0,0,canvas.width,sh);if(y>0)pdf.addPage();pdf.addImage(tc.toDataURL('image/jpeg',0.98),'JPEG',m,m,pw,(sh/canvas.width)*pw);}pdf.save((document.title.replace(/[^a-zA-Z0-9_\-]/g,'_')||'document')+'.pdf');b.style.borderLeftColor='#10b981';b.innerHTML='<strong>PDF Export Complete!</strong><br><span style=&quot;font-size:12px;color:#cbd5e1;&quot;>File saved to your default Downloads folder.</span>';setTimeout(function(){b.remove();window.__pdf_running=false;},5000);}).catch(function(err){b.remove();alert('PDF Export Error: '+err.message);window.__pdf_running=false;});})();">Instant PDF (A4)</a>
-    <p class="hint">100% local in-browser A4 PDF export. No extensions or print spooler.</p>
-  </div>
+  <main class="card">
+    <h1>Instant PDF</h1>
+    <p>Show your Bookmarks Bar (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> on Mac), then drag this button onto it:</p>
+    <div class="actions">
+      <a id="bookmarklet" class="btn" href="javascript:(function(){if(window.__pdf_running)return;window.__pdf_running=true;var%20b=document.createElement('div');b.style.cssText='position:fixed;bottom:20px;right:20px;z-index:999999;background:%231e293b;color:%23fff;padding:14px%2020px;border-radius:8px;box-shadow:0%2010px%2015px%20-3px%20rgba(0,0,0,0.3);font-family:sans-serif;font-size:14px;border-left:5px%20solid%20%233b82f6;';b.innerHTML='%3Cstrong%3EGenerating%20PDF...%3C/strong%3E%3Cbr%3E%3Cspan%20style=%22font-size:12px;color:%23cbd5e1;%22%3ERendering%20page%20locally%20in%20browser.%3C/span%3E';document.body.appendChild(b);var%20load=function(u){return%20new%20Promise(function(res,rej){var%20s=document.createElement('script');s.src=u;s.onload=res;s.onerror=function(){rej(new%20Error('Failed%20to%20load%20'+u));};document.head.appendChild(s);});};Promise.all([window.modernScreenshot?Promise.resolve():load('https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.0/dist/index.js'),window.jspdf?Promise.resolve():load('https://cdn.jsdelivr.net/npm/jspdf/dist/jspdf.umd.min.js')]).then(function(){return%20window.modernScreenshot.domToCanvas(document.body,{scale:2,backgroundColor:'%23ffffff',filter:function(n){return%20n!==b;}});}).then(function(canvas){var%20pdf=new%20window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});var%20m=10,pw=190,ph=277,pagePx=Math.floor((ph/pw)*canvas.width);for(var%20y=0;y%3Ccanvas.height;y+=pagePx){var%20sh=Math.min(pagePx,canvas.height-y);var%20tc=document.createElement('canvas');tc.width=canvas.width;tc.height=sh;tc.getContext('2d').drawImage(canvas,0,y,canvas.width,sh,0,0,canvas.width,sh);if(y%3E0)pdf.addPage();pdf.addImage(tc.toDataURL('image/jpeg',0.98),'JPEG',m,m,pw,(sh/canvas.width)*pw);}pdf.save((document.title.replace(/[^a-zA-Z0-9_-]/g,'_')||'document')+'.pdf');b.style.borderLeftColor='%2310b981';b.innerHTML='%3Cstrong%3EPDF%20Export%20Complete!%3C/strong%3E%3Cbr%3E%3Cspan%20style=%22font-size:12px;color:%23cbd5e1;%22%3EFile%20saved%20to%20your%20default%20Downloads%20folder.%3C/span%3E';setTimeout(function(){b.remove();window.__pdf_running=false;},5000);}).catch(function(err){b.remove();alert('PDF%20Export%20Error:%20'+err.message);window.__pdf_running=false;});})();">Instant PDF</a>
+      <button id="copy-btn" class="copy-btn" type="button">Copy bookmarklet code</button>
+    </div>
+    <p class="hint">
+      100% local in-browser A4 PDF export. No extensions or print spooler.<br>
+      <a href="https://github.com/taragay-mk/instant-pdf#readme">Manual install &amp; browser notes</a>
+    </p>
+  </main>
+  <script>
+    (function () {
+      var btn = document.getElementById('copy-btn');
+      var code = document.getElementById('bookmarklet').getAttribute('href');
+      var timer;
+
+      function showCopied() {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          btn.textContent = 'Copy bookmarklet code';
+          btn.classList.remove('copied');
+        }, 2000);
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showCopied();
+        } catch (err) {
+          btn.textContent = 'Copy failed';
+        }
+        ta.remove();
+      }
+
+      btn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(showCopied).catch(function () {
+            fallbackCopy(code);
+          });
+        } else {
+          fallbackCopy(code);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
